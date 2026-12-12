@@ -1,0 +1,1076 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendar ♡</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --pink: #FFBFD4;
+  --light-pink: #FEDAE5;
+  --pale-pink: #FFF4F7;
+  --dark: #59434B;
+  --muted: #A88F98;
+  --border: #F4DCE4;
+  --white: #FFFFFF;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 12px;
+  background: white;
+  color: var(--dark);
+  font-family: 'Lora', serif;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+}
+
+button { cursor: pointer; }
+
+.container {
+  width: 100%;
+  max-width: 720px;
+  margin: auto;
+}
+
+/* CALENDAR */
+
+.calendar-box {
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 17px 12px 13px;
+  background: white;
+  box-shadow: 0 5px 20px rgba(190,125,150,.08);
+}
+
+.month-heading {
+  text-align: center;
+  font-size: 25px;
+  font-weight: 600;
+  margin: 2px 0 13px;
+  color: var(--dark);
+}
+
+.navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 23px;
+  margin-bottom: 17px;
+}
+
+.nav-button {
+  border: 1px solid var(--border);
+  background: var(--pale-pink);
+  color: #B77F94;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  font-size: 20px;
+}
+
+.choose-date {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: .4px;
+}
+
+.weekdays, .calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+}
+
+.weekdays { margin-bottom: 7px; }
+
+.weekday {
+  text-align: center;
+  font-size: 10px;
+  color: #B58C9B;
+  padding: 7px 0;
+  font-weight: 600;
+}
+
+.day {
+  min-width: 0;
+  height: 78px;
+  border: 1px solid #F8E9EE;
+  padding: 5px 4px;
+  background: white;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.day:hover { background: #FFF8FA; }
+
+.day.outside {
+  background: #FFFCFD;
+}
+
+.day.outside .day-number {
+  color: #CBBCC2;
+}
+
+.day.selected {
+  background: #FFF0F5;
+  border: 1px solid var(--pink);
+  border-radius: 7px;
+}
+
+.day.today .day-number {
+  background: var(--pink);
+  color: white;
+  border-radius: 50%;
+}
+
+.day-number {
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.day-event {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 8px;
+  line-height: 1.5;
+  border-radius: 3px;
+  padding: 2px 3px;
+  margin-top: 2px;
+  color: #78515F;
+}
+
+.more-events {
+  font-size: 8px;
+  color: #B77F94;
+  margin-top: 3px;
+  padding-left: 2px;
+}
+
+.calendar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 13px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.add-button {
+  border: none;
+  background: var(--pink);
+  color: white;
+  border-radius: 20px;
+  padding: 9px 14px;
+  font-size: 10px;
+}
+
+.add-button:hover { background: #F3A9C2; }
+
+/* SELECTED DAY */
+
+.selected-panel {
+  margin-top: 17px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  background: white;
+  box-shadow: 0 5px 20px rgba(190,125,150,.08);
+}
+
+.selected-date {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 13px;
+}
+
+.event-card {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--pink);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 9px;
+  background: #FFFCFD;
+}
+
+.event-card:last-child { margin-bottom: 0; }
+
+.event-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.event-title {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.event-time {
+  font-size: 10px;
+  color: #B18495;
+  margin-top: 5px;
+}
+
+.event-description {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #8F747F;
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.event-category {
+  display: inline-block;
+  font-size: 9px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: var(--light-pink);
+  color: #8D6273;
+  margin-top: 8px;
+}
+
+.event-actions {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.icon-button {
+  border: 1px solid var(--border);
+  background: white;
+  color: #A77B8C;
+  border-radius: 7px;
+  font-size: 11px;
+  padding: 5px 8px;
+}
+
+.empty-message {
+  text-align: center;
+  color: #B99BA5;
+  font-size: 11px;
+  padding: 19px 8px;
+}
+
+.status {
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  padding: 9px 0 2px;
+}
+
+.status.error { color: #C15E79; }
+
+/* ADD / EDIT FORM */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(65,40,50,.28);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 1000;
+}
+
+.modal-overlay.visible { display: flex; }
+
+.modal {
+  width: 100%;
+  max-width: 410px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 21px;
+  box-shadow: 0 12px 40px rgba(80,45,60,.15);
+}
+
+.modal-title {
+  font-size: 21px;
+  font-weight: 600;
+  text-align: center;
+  margin: 0 0 18px;
+}
+
+.form-group { margin-bottom: 13px; }
+
+.form-group label {
+  display: block;
+  font-size: 10px;
+  color: #A17D8B;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #FFFCFD;
+  color: var(--dark);
+  padding: 10px;
+  font-size: 12px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--pink);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 65px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.color-options {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+
+.color-option {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 2px solid white;
+  outline: 1px solid transparent;
+}
+
+.color-option.active { outline-color: #A77B8C; }
+
+.modal-buttons {
+  display: flex;
+  gap: 9px;
+  margin-top: 19px;
+}
+
+.modal-buttons button {
+  flex: 1;
+  border-radius: 20px;
+  padding: 10px;
+  font-size: 11px;
+}
+
+.save-button {
+  border: none;
+  background: var(--pink);
+  color: white;
+}
+
+.cancel-button {
+  border: 1px solid var(--border);
+  background: white;
+  color: #A17D8B;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+@media(max-width:420px) {
+  body { padding: 7px; }
+  .calendar-box { padding: 13px 7px 10px; }
+  .day { height: 69px; padding: 4px 2px; }
+  .day-event { font-size: 7px; }
+  .weekday { font-size: 9px; }
+  .selected-panel { padding: 13px; }
+}
+</style>
+</head>
+
+<body>
+<main class="container">
+
+  <section class="calendar-box">
+    <h1 class="month-heading" id="monthHeading"></h1>
+
+    <div class="navigation">
+      <button class="nav-button" id="prevMonth">‹</button>
+      <span class="choose-date">Choose a date ♡</span>
+      <button class="nav-button" id="nextMonth">›</button>
+    </div>
+
+    <div class="weekdays">
+      <div class="weekday">SUN</div>
+      <div class="weekday">MON</div>
+      <div class="weekday">TUE</div>
+      <div class="weekday">WED</div>
+      <div class="weekday">THU</div>
+      <div class="weekday">FRI</div>
+      <div class="weekday">SAT</div>
+    </div>
+
+    <div class="calendar-grid" id="calendarGrid"></div>
+
+    <div class="calendar-footer">
+      <div class="legend">
+        <span class="legend-item">
+          <span class="legend-dot" style="background:#FFBFD4"></span>
+          Personal
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot" style="background:#FEDAE5"></span>
+          Work
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot" style="background:#E8D5F2"></span>
+          Other
+        </span>
+      </div>
+      <button class="add-button" id="addEventButton">+ Add event</button>
+    </div>
+  </section>
+
+  <section class="selected-panel">
+    <h2 class="selected-date" id="selectedDateHeading"></h2>
+    <div id="selectedEvents"></div>
+  </section>
+
+  <div class="status" id="status">Your calendar is ready ♡</div>
+</main>
+
+<!-- EVENT FORM -->
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 class="modal-title" id="modalTitle">New event ♡</h2>
+
+    <form id="eventForm">
+      <div class="form-group">
+        <label for="eventTitle">Event title</label>
+        <input id="eventTitle" type="text" maxlength="120"
+          placeholder="What are you planning?" required>
+      </div>
+
+      <div class="form-group">
+        <label for="eventDate">Date</label>
+        <input id="eventDate" type="date" required>
+      </div>
+
+      <div class="form-group">
+        <label for="eventCategory">Category</label>
+        <select id="eventCategory">
+          <option value="Personal">Personal</option>
+          <option value="Work">Work</option>
+          <option value="Study">Study</option>
+          <option value="Birthday">Birthday</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="startTime">Start time</label>
+          <input id="startTime" type="time" value="09:00" required>
+        </div>
+        <div class="form-group">
+          <label for="endTime">End time</label>
+          <input id="endTime" type="time" value="10:00">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="eventDescription">Description</label>
+        <textarea id="eventDescription"
+          placeholder="Add some details..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Choose a color</label>
+        <div class="color-options" id="colorOptions">
+          <button type="button" class="color-option active"
+            data-color="#FEDAE5" style="background:#FEDAE5"></button>
+          <button type="button" class="color-option"
+            data-color="#FFBFD4" style="background:#FFBFD4"></button>
+          <button type="button" class="color-option"
+            data-color="#E8D5F2" style="background:#E8D5F2"></button>
+          <button type="button" class="color-option"
+            data-color="#D9E9E2" style="background:#D9E9E2"></button>
+          <button type="button" class="color-option"
+            data-color="#F8E6C8" style="background:#F8E6C8"></button>
+        </div>
+      </div>
+
+      <div class="modal-buttons">
+        <button type="button" class="cancel-button" id="cancelButton">
+          Cancel
+        </button>
+        <button type="submit" class="save-button" id="saveButton">
+          Save event ♡
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+/* SUPABASE */
+
+const SUPABASE_URL = 'https://koavgwkrjxpcbvvzxetx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-CBneaNkm0WckT77FJx-2Q_stuoD0v_';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+/* STATE */
+
+let currentUser = null;
+let events = [];
+
+let currentMonth = new Date(
+  new Date().getFullYear(),
+  new Date().getMonth(),
+  1
+);
+
+let selectedDate = dateToString(new Date());
+let editingEventId = null;
+let selectedColor = '#FEDAE5';
+
+const monthHeading = document.getElementById('monthHeading');
+const calendarGrid = document.getElementById('calendarGrid');
+const selectedDateHeading = document.getElementById('selectedDateHeading');
+const selectedEvents = document.getElementById('selectedEvents');
+const statusElement = document.getElementById('status');
+const modalOverlay = document.getElementById('modalOverlay');
+const eventForm = document.getElementById('eventForm');
+
+/* DATE HELPERS */
+
+function dateToString(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function formatDate(dateString) {
+  return new Date(dateString + 'T12:00:00').toLocaleDateString(
+    'en-US',
+    {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    }
+  );
+}
+
+function localDateTimeToISO(date, time) {
+  return new Date(`${date}T${time}:00`).toISOString();
+}
+
+function getLocalDate(isoString) {
+  return dateToString(new Date(isoString));
+}
+
+function getLocalTime(isoString) {
+  if (!isoString) return '';
+  return new Date(isoString).toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit'
+  });
+}
+
+function getLocalTimeForInput(isoString) {
+  const date = new Date(isoString);
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
+function setStatus(message, isError = false) {
+  statusElement.textContent = message;
+  statusElement.classList.toggle('error', isError);
+}
+
+/* CALENDAR GRID RANGE */
+
+function getGridStart() {
+  const first = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth(),
+    1
+  );
+  first.setDate(first.getDate() - first.getDay());
+  return first;
+}
+
+function getGridEnd() {
+  const end = getGridStart();
+  end.setDate(end.getDate() + 42);
+  return end;
+}
+
+/* INITIALIZE ANONYMOUS SESSION */
+
+async function initialize() {
+  renderCalendar();
+  renderSelectedEvents();
+
+  try {
+    setStatus('Connecting to your calendar...');
+
+    const { data, error } = await db.auth.getSession();
+    if (error) throw error;
+
+    let session = data.session;
+
+    if (!session) {
+      const result = await db.auth.signInAnonymously();
+      if (result.error) throw result.error;
+      session = result.data.session;
+    }
+
+    if (!session || !session.user) {
+      throw new Error('Could not create an anonymous session.');
+    }
+
+    currentUser = session.user;
+    await loadEvents();
+
+  } catch (error) {
+    console.error(error);
+    setStatus(
+      'Connection error. Check that anonymous sign-ins are enabled in Supabase.',
+      true
+    );
+  }
+}
+
+/* LOAD EVENTS */
+
+async function loadEvents() {
+  if (!currentUser) return;
+
+  const start = getGridStart().toISOString();
+  const end = getGridEnd().toISOString();
+
+  const { data, error } = await db
+    .from('calendar_events')
+    .select('*')
+    .gte('start_at', start)
+    .lt('start_at', end)
+    .order('start_at', { ascending: true });
+
+  if (error) {
+    console.error(error);
+    setStatus('Could not load events: ' + error.message, true);
+    return;
+  }
+
+  events = data || [];
+  renderCalendar();
+  renderSelectedEvents();
+  setStatus('Your calendar is up to date ♡');
+}
+
+/* DRAW THE COMPLETE SIX-WEEK CALENDAR */
+
+function renderCalendar() {
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+
+  monthHeading.textContent = currentMonth.toLocaleDateString(
+    'en-US',
+    { month: 'long', year: 'numeric' }
+  );
+
+  calendarGrid.innerHTML = '';
+
+  const firstDay = getGridStart();
+  const today = dateToString(new Date());
+
+  for (let i = 0; i < 42; i++) {
+    const date = new Date(firstDay);
+    date.setDate(firstDay.getDate() + i);
+
+    const dateString = dateToString(date);
+    const isCurrentMonth = date.getMonth() === month;
+
+    const cell = document.createElement('div');
+    cell.className = 'day';
+
+    if (!isCurrentMonth) cell.classList.add('outside');
+    if (dateString === selectedDate) cell.classList.add('selected');
+    if (dateString === today) cell.classList.add('today');
+
+    const number = document.createElement('div');
+    number.className = 'day-number';
+    number.textContent = date.getDate();
+    cell.appendChild(number);
+
+    const dayEvents = events.filter(
+      event => getLocalDate(event.start_at) === dateString
+    );
+
+    dayEvents.slice(0, 2).forEach(event => {
+      const label = document.createElement('div');
+      label.className = 'day-event';
+      label.textContent = event.title;
+      label.style.background = event.color || '#FEDAE5';
+      cell.appendChild(label);
+    });
+
+    if (dayEvents.length > 2) {
+      const more = document.createElement('div');
+      more.className = 'more-events';
+      more.textContent = `+${dayEvents.length - 2} more`;
+      cell.appendChild(more);
+    }
+
+    cell.addEventListener('click', async () => {
+      selectedDate = dateString;
+
+      if (!isCurrentMonth) {
+        currentMonth = new Date(
+          date.getFullYear(),
+          date.getMonth(),
+          1
+        );
+        await loadEvents();
+      } else {
+        renderCalendar();
+        renderSelectedEvents();
+      }
+    });
+
+    calendarGrid.appendChild(cell);
+  }
+}
+
+/* SELECTED DAY DETAILS */
+
+function renderSelectedEvents() {
+  selectedDateHeading.textContent = formatDate(selectedDate);
+  selectedEvents.innerHTML = '';
+
+  const dayEvents = events.filter(
+    event => getLocalDate(event.start_at) === selectedDate
+  );
+
+  if (dayEvents.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-message';
+    empty.textContent = 'No events planned for this day ♡';
+    selectedEvents.appendChild(empty);
+    return;
+  }
+
+  dayEvents.forEach(event => {
+    const card = document.createElement('article');
+    card.className = 'event-card';
+    card.style.borderLeftColor = event.color || '#FFBFD4';
+
+    const top = document.createElement('div');
+    top.className = 'event-top';
+
+    const info = document.createElement('div');
+
+    const title = document.createElement('div');
+    title.className = 'event-title';
+    title.textContent = event.title;
+
+    const time = document.createElement('div');
+    time.className = 'event-time';
+
+    const start = getLocalTime(event.start_at);
+    const end = event.end_at ? getLocalTime(event.end_at) : '';
+
+    time.textContent = end ? `${start} – ${end}` : start;
+
+    info.appendChild(title);
+    info.appendChild(time);
+
+    const actions = document.createElement('div');
+    actions.className = 'event-actions';
+
+    const edit = document.createElement('button');
+    edit.className = 'icon-button';
+    edit.type = 'button';
+    edit.textContent = 'Edit';
+    edit.addEventListener('click', () => openEditModal(event));
+
+    const remove = document.createElement('button');
+    remove.className = 'icon-button';
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', 'Delete event');
+    remove.addEventListener('click', () => deleteEvent(event.id));
+
+    actions.appendChild(edit);
+    actions.appendChild(remove);
+
+    top.appendChild(info);
+    top.appendChild(actions);
+    card.appendChild(top);
+
+    if (event.description) {
+      const description = document.createElement('div');
+      description.className = 'event-description';
+      description.textContent = event.description;
+      card.appendChild(description);
+    }
+
+    if (event.category) {
+      const category = document.createElement('span');
+      category.className = 'event-category';
+      category.textContent = event.category;
+      card.appendChild(category);
+    }
+
+    selectedEvents.appendChild(card);
+  });
+}
+
+/* COLOR PICKER */
+
+function setColor(color) {
+  selectedColor = color;
+
+  document.querySelectorAll('.color-option').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.color === color
+    );
+  });
+}
+
+/* OPEN NEW EVENT FORM */
+
+function openNewModal() {
+  editingEventId = null;
+  eventForm.reset();
+
+  document.getElementById('modalTitle').textContent = 'New event ♡';
+  document.getElementById('eventDate').value = selectedDate;
+  document.getElementById('startTime').value = '09:00';
+  document.getElementById('endTime').value = '10:00';
+
+  setColor('#FEDAE5');
+  modalOverlay.classList.add('visible');
+}
+
+/* OPEN EDIT FORM */
+
+function openEditModal(event) {
+  editingEventId = event.id;
+  eventForm.reset();
+
+  document.getElementById('modalTitle').textContent = 'Edit event ♡';
+  document.getElementById('eventTitle').value = event.title;
+  document.getElementById('eventDate').value = getLocalDate(event.start_at);
+  document.getElementById('eventCategory').value =
+    event.category || 'Personal';
+  document.getElementById('startTime').value =
+    getLocalTimeForInput(event.start_at);
+  document.getElementById('endTime').value =
+    event.end_at ? getLocalTimeForInput(event.end_at) : '';
+  document.getElementById('eventDescription').value =
+    event.description || '';
+
+  setColor(event.color || '#FEDAE5');
+  modalOverlay.classList.add('visible');
+}
+
+function closeModal() {
+  modalOverlay.classList.remove('visible');
+  editingEventId = null;
+}
+
+/* SAVE EVENT */
+
+eventForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (!currentUser) {
+    alert('The calendar is still connecting. Please try again.');
+    return;
+  }
+
+  const title = document.getElementById('eventTitle').value.trim();
+  const date = document.getElementById('eventDate').value;
+  const startTime = document.getElementById('startTime').value;
+  const endTime = document.getElementById('endTime').value;
+
+  if (!title || !date || !startTime) return;
+
+  const startAt = localDateTimeToISO(date, startTime);
+  const endAt = endTime ? localDateTimeToISO(date, endTime) : null;
+
+  if (endAt && new Date(endAt) < new Date(startAt)) {
+    alert('The end time cannot be earlier than the start time.');
+    return;
+  }
+
+  const saveButton = document.getElementById('saveButton');
+  saveButton.disabled = true;
+  saveButton.textContent = 'Saving...';
+
+  const eventData = {
+    user_id: currentUser.id,
+    title,
+    description: document.getElementById('eventDescription').value.trim(),
+    category: document.getElementById('eventCategory').value,
+    start_at: startAt,
+    end_at: endAt,
+    color: selectedColor
+  };
+
+  try {
+    let result;
+
+    if (editingEventId) {
+      result = await db
+        .from('calendar_events')
+        .update(eventData)
+        .eq('id', editingEventId);
+    } else {
+      result = await db
+        .from('calendar_events')
+        .insert(eventData);
+    }
+
+    if (result.error) throw result.error;
+
+    selectedDate = date;
+    currentMonth = new Date(
+      Number(date.slice(0, 4)),
+      Number(date.slice(5, 7)) - 1,
+      1
+    );
+
+    closeModal();
+    await loadEvents();
+
+  } catch (error) {
+    console.error(error);
+    alert('Could not save event: ' + error.message);
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = 'Save event ♡';
+  }
+});
+
+/* DELETE EVENT */
+
+async function deleteEvent(id) {
+  if (!confirm('Are you sure you want to delete this event?')) return;
+
+  setStatus('Deleting event...');
+
+  const { error } = await db
+    .from('calendar_events')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    console.error(error);
+    setStatus('Could not delete event: ' + error.message, true);
+    return;
+  }
+
+  await loadEvents();
+}
+
+/* BUTTONS */
+
+document.getElementById('prevMonth').addEventListener('click', async () => {
+  currentMonth = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth() - 1,
+    1
+  );
+  await loadEvents();
+});
+
+document.getElementById('nextMonth').addEventListener('click', async () => {
+  currentMonth = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth() + 1,
+    1
+  );
+  await loadEvents();
+});
+
+document.getElementById('addEventButton').addEventListener(
+  'click',
+  openNewModal
+);
+
+document.getElementById('cancelButton').addEventListener(
+  'click',
+  closeModal
+);
+
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+document.querySelectorAll('.color-option').forEach(button => {
+  button.addEventListener('click', () => {
+    setColor(button.dataset.color);
+  });
+});
+
+/* START */
+
+initialize();
+</script>
+</body>
+</html>
